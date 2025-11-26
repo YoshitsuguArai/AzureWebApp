@@ -30,12 +30,16 @@ async function connectDB() {
   }
 
   if (!cached.promise) {
+    // Azure Cosmos DB for MongoDB 用の最適化された設定
     const opts = {
       bufferCommands: false,
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
     };
 
     cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongoose) => {
-      console.log('✅ MongoDBに接続しました');
+      console.log('✅ Azure Cosmos DB (MongoDB) に接続しました');
       return mongoose;
     });
   }
@@ -44,6 +48,7 @@ async function connectDB() {
     cached.conn = await cached.promise;
   } catch (e) {
     cached.promise = null;
+    console.error('❌ Azure Cosmos DB接続エラー:', e);
     throw e;
   }
 
